@@ -1,3 +1,4 @@
+HEAD
 # Happy Birthday, Gwyneth
 
 A small, mobile-first birthday website built with plain HTML, CSS, and vanilla JavaScript. No frameworks or build tools are required.
@@ -43,3 +44,6 @@ Open `style.css` and edit the CSS custom properties inside `:root` at the top of
 2. Open the repository **Settings > Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select `main` and `/ (root)`, then save.
 4. Your site will go live at `https://<your-username>.github.io/<repo-name>/`.
+=======
+# happy-gwy-day
+bf8aa2fbe2d7b716e198bad561cafa3921cc38ea
