@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Happy Birthday, Gwyneth</title>
+  <meta name="description" content="An interactive birthday garden and letter made for Gwyneth.">
+
+  <!-- Google Fonts: non-blocking load so offline/slow networks still render and run scripts immediately -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap">
+  </noscript>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="locked">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Countdown lock overlay: site stays hidden until target date -->
+  <div id="countdown-overlay" class="countdown-overlay" role="status" aria-live="polite" aria-atomic="true">
+    <svg class="countdown-icon" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="24" r="20" fill="none" stroke="#B4C9E6" stroke-width="2.5" />
+      <path d="M24 8 V14 M34 24 H28" fill="none" stroke="#B4C9E6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="24" cy="24" r="1.5" fill="#B4C9E6" />
+    </svg>
+    <h2 class="countdown-title">Opening soon for you, Gwy.</h2>
+    <div class="countdown-timer" id="countdown-timer">--d --h --m --s</div>
+    <p class="countdown-note">Come back on your birthday</p>
+  </div>
+
+  <!-- Shared flat paper-cut SVG symbol library (solid shapes, max 2 tones, consistent fold geometry) -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Shared leaf / petal curve language: symmetrical quadratic paper-cut halves -->
+      <symbol id="icon-petal" viewBox="0 0 32 32">
+        <path d="M16 3 C22 10, 24 20, 16 29 C8 20, 10 10, 16 3 Z" fill="currentColor" />
+        <path d="M16 3 C22 10, 24 20, 16 29 Z" fill="rgba(29, 45, 80, 0.12)" />
+      </symbol>
+
+      <symbol id="icon-heart" viewBox="0 0 32 32">
+        <path d="M16 28 C16 28, 4 20, 4 11.5 C4 7.5, 7.2 4.5, 11 4.5 C13.4 4.5, 15.1 5.8, 16 7.4 C16.9 5.8, 18.6 4.5, 21 4.5 C24.8 4.5, 28 7.5, 28 11.5 C28 20, 16 28, 16 28 Z" fill="currentColor" />
+        <path d="M16 7.4 C16.9 5.8, 18.6 4.5, 21 4.5 C24.8 4.5, 28 7.5, 28 11.5 C28 20, 16 28, 16 28 Z" fill="rgba(29, 45, 80, 0.12)" />
+      </symbol>
+
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24">
+        <path d="M5 9 L12 16 L19 9 L17 7 L12 12 L7 7 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="icon-close" viewBox="0 0 24 24">
+        <path d="M6.4 5 L12 10.6 L17.6 5 L19 6.4 L13.4 12 L19 17.6 L17.6 19 L12 13.4 L6.4 19 L5 17.6 L10.6 12 L5 6.4 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="icon-bouquet" viewBox="0 0 36 36">
+        <!-- Tied paper-cut bouquet wrapper + 3 tiny blooms -->
+        <polygon points="11,20 25,20 20,33 16,33" fill="#8FB2EC" />
+        <polygon points="18,20 25,20 20,33 18,33" fill="#6C93D6" />
+        <rect x="14.5" y="19" width="7" height="3" rx="1.5" fill="#4A6BB8" />
+        <circle cx="13" cy="14" r="4.5" fill="#F4C542" />
+        <circle cx="23" cy="14" r="4.5" fill="#F291B0" />
+        <circle cx="18" cy="10" r="4.8" fill="#FFFFFF" />
+        <circle cx="18" cy="10" r="1.6" fill="#F4C542" />
+      </symbol>
+
+      <symbol id="icon-sound-on" viewBox="0 0 24 24">
+        <path d="M4 9 H8 L14 4.5 V19.5 L8 15 H4 Z" fill="currentColor" />
+        <path d="M16.8 8.2 C18.2 9.4, 18.8 10.6, 18.8 12 C18.8 13.4, 18.2 14.6, 16.8 15.8 L15.4 14.3 C16.3 13.5, 16.7 12.8, 16.7 12 C16.7 11.2, 16.3 10.5, 15.4 9.7 Z" fill="currentColor" />
+        <path d="M19.3 5.7 C21.5 7.5, 22.4 9.6, 22.4 12 C22.4 14.4, 21.5 16.5, 19.3 18.3 L17.9 16.8 C19.6 15.4, 20.3 13.8, 20.3 12 C20.3 10.2, 19.6 8.6, 17.9 7.2 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="icon-sound-off" viewBox="0 0 24 24">
+        <path d="M4 9 H8 L14 4.5 V19.5 L8 15 H4 Z" fill="currentColor" />
+        <path d="M16.5 9.2 L19 11.7 L21.5 9.2 L22.7 10.4 L20.2 12.9 L22.7 15.4 L21.5 16.6 L19 14.1 L16.5 16.6 L15.3 15.4 L17.8 12.9 L15.3 10.4 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="icon-motion-pause" viewBox="0 0 24 24">
+        <rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+        <rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor" />
+      </symbol>
+
+      <symbol id="icon-motion-play" viewBox="0 0 24 24">
+        <path d="M7 5.2 L19 12 L7 18.8 Z" fill="currentColor" />
+      </symbol>
+
+      <symbol id="icon-cake" viewBox="0 0 48 48">
+        <!-- Flat paper-cut birthday cake with lit candle for Make a wish -->
+        <rect x="10" y="25" width="28" height="15" rx="3" fill="#F291B0" />
+        <rect x="24" y="25" width="14" height="15" rx="3" fill="#D66D90" />
+        <path d="M10 25 C13 28, 16 28, 19 25 C22 28, 26 28, 29 25 C32 28, 35 28, 38 25 V22 C38 20.5, 36.8 19.5, 35 19.5 H13 C11.2 19.5, 10 20.5, 10 22 Z" fill="#FFFDF8" />
+        <rect x="22.5" y="10" width="3" height="9.5" rx="1.2" fill="#6C93D6" />
+        <path d="M24 3 C26.5 5.5, 27 8.2, 24 10 C21 8.2, 21.5 5.5, 24 3 Z" fill="#F4C542" />
+      </symbol>
+
+      <!-- Flower 1: Yellow Tulip (closed cup of 3 overlapping petals, slim stem, one leaf) -->
+      <symbol id="flower-tulip" viewBox="0 0 80 120">
+        <!-- Stem & single paper-cut leaf -->
+        <rect class="flower-stem" x="37.5" y="52" width="5" height="64" rx="2.5" fill="#6FA67B" />
+        <path class="flower-leaf" d="M39 104 C20 96, 16 74, 24 58 C34 70, 39 86, 39 104 Z" fill="#578C63" />
+        <!-- Bloom group lifts off stem when picked -->
+        <g class="flower-bloom">
+          <!-- Back left petal -->
+          <path d="M40 56 C22 52, 20 26, 30 14 C38 24, 41 40, 40 56 Z" fill="#DF9F1F" />
+          <!-- Back right petal -->
+          <path d="M40 56 C58 52, 60 26, 50 14 C42 24, 39 40, 40 56 Z" fill="#DF9F1F" />
+          <!-- Center overlapping front cup petal -->
+          <path d="M40 57 C26 53, 25 28, 40 10 C55 28, 54 53, 40 57 Z" fill="#F4C542" />
+        </g>
+      </symbol>
+
+      <!-- Flower 2: Snowdrop (3 white teardrop petals hanging from curved drooping stem with green tip) -->
+      <symbol id="flower-snowdrop" viewBox="0 0 80 120">
+        <!-- Curved drooping stem -->
+        <path class="flower-stem" d="M46 116 C46 84, 48 56, 40 34 C35 20, 26 22, 26 32" fill="none" stroke="#6FA67B" stroke-width="4.5" stroke-linecap="round" />
+        <path class="flower-leaf" d="M47 114 C60 98, 63 80, 56 64 C48 80, 46 98, 47 114 Z" fill="#578C63" />
+        <g class="flower-bloom">
+          <!-- Small green tip / calyx -->
+          <path d="M22 33 C22 27, 30 27, 30 33 L26 39 Z" fill="#578C63" />
+          <!-- Left teardrop petal -->
+          <path d="M25 36 C16 44, 14 57, 20 62 C25 56, 26 45, 25 36 Z" fill="#DCE7F7" />
+          <!-- Right teardrop petal -->
+          <path d="M27 36 C36 44, 38 57, 32 62 C27 56, 26 45, 27 36 Z" fill="#DCE7F7" />
+          <!-- Center teardrop petal -->
+          <path d="M26 35 C20 45, 20 58, 26 65 C32 58, 32 45, 26 35 Z" fill="#FFFFFF" />
+        </g>
+      </symbol>
+
+      <!-- Flower 3: Pink Lily (6 pointed petals radiating from center with small dots and thin stamens) -->
+      <symbol id="flower-lily" viewBox="0 0 90 124">
+        <rect class="flower-stem" x="42.5" y="54" width="5" height="66" rx="2.5" fill="#6FA67B" />
+        <path class="flower-leaf" d="M44 102 C25 98, 20 82, 26 68 C36 78, 42 90, 44 102 Z" fill="#578C63" />
+        <path class="flower-leaf" d="M46 94 C64 90, 69 76, 63 62 C53 72, 48 84, 46 94 Z" fill="#6FA67B" />
+        <g class="flower-bloom">
+          <!-- Back 3 pointed petals (shaded pink) -->
+          <path d="M45 38 C32 22, 34 8, 45 4 C56 8, 58 22, 45 38 Z" fill="#D66D90" />
+          <path d="M45 38 C58 28, 74 34, 80 46 C70 54, 54 50, 45 38 Z" fill="#D66D90" />
+          <path d="M45 38 C32 28, 16 34, 10 46 C20 54, 36 50, 45 38 Z" fill="#D66D90" />
+          <!-- Front 3 pointed petals (bright rose pink) -->
+          <path d="M45 38 C58 22, 70 16, 76 18 C72 30, 58 36, 45 38 Z" fill="#F291B0" />
+          <path d="M45 38 C32 22, 20 16, 14 18 C18 30, 32 36, 45 38 Z" fill="#F291B0" />
+          <path d="M45 38 C34 52, 36 66, 45 70 C54 66, 56 52, 45 38 Z" fill="#F291B0" />
+          <!-- Center dots and thin stamens -->
+          <circle cx="45" cy="38" r="4.5" fill="#FFFDF8" />
+          <circle cx="41" cy="34" r="1.2" fill="#D66D90" />
+          <circle cx="49" cy="34" r="1.2" fill="#D66D90" />
+          <circle cx="45" cy="43" r="1.2" fill="#D66D90" />
+          <rect x="44.2" y="24" width="1.6" height="12" rx="0.8" fill="#F4C542" />
+          <rect x="44.2" y="24" width="1.6" height="12" rx="0.8" fill="#F4C542" transform="rotate(38 45 38)" />
+          <rect x="44.2" y="24" width="1.6" height="12" rx="0.8" fill="#F4C542" transform="rotate(-38 45 38)" />
+          <circle cx="45" cy="23.5" r="2" fill="#DF9F1F" />
+          <circle cx="53.6" cy="26.5" r="2" fill="#DF9F1F" />
+          <circle cx="36.4" cy="26.5" r="2" fill="#DF9F1F" />
+        </g>
+      </symbol>
+
+      <!-- Pet 1: Sitting Dog (warm cream & oatmeal, periwinkle collar, wagging tail) -->
+      <symbol id="pet-dog" viewBox="0 0 90 90">
+        <!-- Wagging tail -->
+        <path class="pet-tail" d="M62 66 C74 62, 80 50, 74 44 C68 48, 66 58, 60 63 Z" fill="#D9C8B0" />
+        <!-- Body -->
+        <path d="M26 78 C24 56, 32 42, 45 42 C58 42, 66 56, 64 78 Z" fill="#EFE5D5" />
+        <!-- Belly / chest accent -->
+        <path d="M36 78 C36 62, 40 50, 45 50 C50 50, 54 62, 54 78 Z" fill="#FFFDF8" />
+        <!-- Periwinkle collar -->
+        <rect x="33" y="42" width="24" height="5" rx="2.5" fill="#6C93D6" />
+        <circle cx="45" cy="48" r="3" fill="#F4C542" />
+        <!-- Head -->
+        <circle cx="45" cy="28" r="16" fill="#EFE5D5" />
+        <!-- Floppy ears -->
+        <path class="pet-ear" d="M31 20 C22 22, 20 35, 26 40 C31 38, 33 28, 31 20 Z" fill="#D9C8B0" />
+        <path d="M59 20 C68 22, 70 35, 64 40 C59 38, 57 28, 59 20 Z" fill="#D9C8B0" />
+        <!-- Eyes & nose -->
+        <circle cx="39" cy="26" r="2.2" fill="#1D2D50" />
+        <circle cx="51" cy="26" r="2.2" fill="#1D2D50" />
+        <ellipse cx="45" cy="31" rx="3.4" ry="2.4" fill="#1D2D50" />
+        <!-- Front paws -->
+        <ellipse cx="37" cy="78" rx="5.5" ry="3.5" fill="#D9C8B0" />
+        <ellipse cx="53" cy="78" rx="5.5" ry="3.5" fill="#D9C8B0" />
+      </symbol>
+
+      <!-- Pet 2: Sitting Cat (soft sky blue & periwinkle shade, twitching ear, curling tail) -->
+      <symbol id="pet-cat" viewBox="0 0 90 90">
+        <!-- Curling tail -->
+        <path class="pet-tail" d="M60 72 C75 72, 82 58, 76 47 C71 48, 70 60, 58 64 Z" fill="#6C93D6" />
+        <!-- Body -->
+        <path d="M28 78 C26 56, 33 43, 45 43 C57 43, 64 56, 62 78 Z" fill="#8FB2EC" />
+        <!-- Cream chest patch -->
+        <path d="M38 78 C38 62, 41 51, 45 51 C49 51, 52 62, 52 78 Z" fill="#FFFDF8" />
+        <!-- Pointed ears -->
+        <path class="pet-ear" d="M30 24 L27 7 L41 16 Z" fill="#6C93D6" />
+        <path d="M60 24 L63 7 L49 16 Z" fill="#6C93D6" />
+        <path class="pet-ear" d="M31.5 21 L29.5 11.5 L38 17 Z" fill="#F291B0" />
+        <path d="M58.5 21 L60.5 11.5 L52 17 Z" fill="#F291B0" />
+        <!-- Head -->
+        <ellipse cx="45" cy="29" rx="16" ry="14" fill="#8FB2EC" />
+        <!-- Eyes & tiny triangle nose -->
+        <circle cx="38.5" cy="28" r="2.2" fill="#1D2D50" />
+        <circle cx="51.5" cy="28" r="2.2" fill="#1D2D50" />
+        <polygon points="45,34 42.5,31 47.5,31" fill="#F291B0" />
+        <!-- Paws -->
+        <ellipse cx="38" cy="78" rx="5" ry="3.2" fill="#FFFDF8" />
+        <ellipse cx="52" cy="78" rx="5" ry="3.2" fill="#FFFDF8" />
+      </symbol>
+
+      <!-- Garden Visitors for already-picked stems (bee, ladybug, bluebird) -->
+      <symbol id="visitor-bee" viewBox="0 0 40 40">
+        <!-- Translucent paper-cut wings -->
+        <ellipse cx="16" cy="13" rx="6" ry="8" transform="rotate(-22 16 13)" fill="#DCE7F7" />
+        <ellipse cx="25" cy="13" rx="6" ry="8" transform="rotate(22 25 13)" fill="#FFFFFF" />
+        <!-- Striped body -->
+        <ellipse cx="20" cy="23" rx="11" ry="8" fill="#F4C542" />
+        <rect x="15" y="15.5" width="3.5" height="15" rx="1.5" fill="#1D2D50" />
+        <rect x="21.5" y="15.5" width="3.5" height="15" rx="1.5" fill="#1D2D50" />
+        <circle cx="11.5" cy="21" r="1.4" fill="#1D2D50" />
+      </symbol>
+
+      <symbol id="visitor-ladybug" viewBox="0 0 40 40">
+        <!-- Head -->
+        <circle cx="20" cy="11" r="5" fill="#1D2D50" />
+        <!-- Two-tone coral-red shell -->
+        <circle cx="20" cy="23" r="11" fill="#E3657B" />
+        <path d="M20 12 A11 11 0 0 1 20 34 Z" fill="#BA4966" />
+        <!-- Spots -->
+        <circle cx="15" cy="20" r="2" fill="#1D2D50" />
+        <circle cx="25" cy="20" r="2" fill="#1D2D50" />
+        <circle cx="16" cy="27" r="1.8" fill="#1D2D50" />
+        <circle cx="24" cy="27" r="1.8" fill="#1D2D50" />
+      </symbol>
+
+      <symbol id="visitor-bluebird" viewBox="0 0 44 40">
+        <!-- Tail & beak -->
+        <polygon points="8,24 2,18 11,19" fill="#4A6BB8" />
+        <polygon points="36,15 42,17 36,19.5" fill="#F4C542" />
+        <!-- Body & cream chest -->
+        <ellipse cx="21" cy="22" rx="12" ry="9" fill="#6C93D6" />
+        <path d="M19 31 C27 31, 32 26, 32 20 C26 22, 22 26, 19 31 Z" fill="#FFFDF8" />
+        <!-- Head & wing -->
+        <circle cx="31" cy="16" r="7" fill="#6C93D6" />
+        <path d="M13 21 C18 15, 26 16, 26 22 C22 25, 16 25, 13 21 Z" fill="#4A6BB8" />
+        <circle cx="33" cy="14.5" r="1.3" fill="#1D2D50" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Compact utility bar: Music toggle (off by default) & Pause Motion toggle (R-39) -->
+  <header class="utility-bar" aria-label="Page controls">
+    <button type="button" id="motion-toggle" class="utility-btn" aria-pressed="false" aria-label="Pause ambient motion">
+      <svg class="utility-icon" aria-hidden="true"><use href="#icon-motion-pause"></use></svg>
+      <span class="utility-label">Motion</span>
+    </button>
+    <button type="button" id="music-toggle" class="utility-btn" aria-pressed="false" aria-label="Play gentle birthday music">
+      <svg class="utility-icon" aria-hidden="true"><use href="#icon-sound-off"></use></svg>
+      <span class="utility-label">Music</span>
+    </button>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- SECTION 1: HERO / GREETING -->
+    <section id="hero" class="hero-section" aria-labelledby="hero-title">
+      <div class="hero-petals" aria-hidden="true" id="hero-petals"></div>
+
+      <div class="hero-content">
+        <h1 id="hero-title" class="hero-title" aria-label="Happy Birthday, Gwyneth!">
+          <span class="hero-letters" id="hero-letters" aria-hidden="true">Happy Birthday, Gwyneth!</span>
+        </h1>
+        <p class="hero-subtitle reveal">A little meadow and a note, made just for you.</p>
+      </div>
+
+      <a href="#garden" class="scroll-hint" aria-label="Scroll down to the flower garden">
+        <span class="scroll-hint-text">Scroll down</span>
+        <svg class="scroll-hint-icon" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+      </a>
+
+      <!-- Soft paper-cut horizon transitioning from cream sky into garden -->
+      <svg class="hero-horizon" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,78 C320,24 620,108 960,52 C1180,16 1340,42 1440,68 L1440,120 L0,120 Z" fill="#DDEBFB" />
+      </svg>
+    </section>
+
+    <!-- SECTION 2: FLOWER GARDEN -->
+    <section id="garden" class="garden-section" aria-labelledby="garden-heading">
+      <div class="garden-sky" aria-hidden="true">
+        <svg class="cloud cloud-left" viewBox="0 0 180 70">
+          <path d="M22,56 C10,56 4,48 8,37 C11,28 21,24 30,27 C36,12 56,6 73,14 C82,6 102,8 112,21 C124,18 139,25 142,37 C152,37 160,45 158,56 Z" fill="#FFFFFF" />
+        </svg>
+        <svg class="cloud cloud-right" viewBox="0 0 160 64">
+          <path d="M18,52 C8,52 4,44 8,35 C12,26 22,23 30,26 C38,12 58,9 72,18 C82,11 98,14 106,25 C118,22 132,30 132,42 C140,43 144,52 134,52 Z" fill="#FFFFFF" />
+        </svg>
+      </div>
+
+      <div class="garden-header reveal">
+        <div class="garden-title-group">
+          <h2 id="garden-heading" class="section-heading">Your Birthday Garden</h2>
+          <p class="garden-caption">Pick a flower, they're all for you.</p>
+        </div>
+
+        <div class="garden-actions">
+          <div class="bouquet-counter" role="status" aria-live="polite" aria-atomic="true">
+            <svg class="bouquet-icon" aria-hidden="true"><use href="#icon-bouquet"></use></svg>
+            <span id="bouquet-count-text">Bouquet: 0 / 9</span>
+          </div>
+          <button type="button" class="view-bouquet-btn" id="view-bouquet-btn" hidden>
+            View bouquet
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive meadow stage -->
+      <div class="garden-stage" id="garden-stage">
+        <!-- Layered green paper-cut meadow hills -->
+        <svg class="meadow-hills" viewBox="0 0 1440 280" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,70 C280,18 580,92 920,42 C1160,8 1330,36 1440,56 L1440,280 L0,280 Z" fill="#CDE2C6" />
+          <path d="M0,145 C340,108 680,178 1040,128 C1240,102 1360,124 1440,140 L1440,280 L0,280 Z" fill="#A8CCA0" />
+        </svg>
+
+        <!-- Particle container for burst petals and confetti -->
+        <div class="garden-particles" id="garden-particles" aria-hidden="true"></div>
+
+        <!-- Meadow items arranged responsively across 360px, 768px, 1280px -->
+        <div class="meadow-grid" id="meadow-grid">
+          <button type="button" class="garden-item flower-btn" data-id="tulip-1" data-type="tulip" data-color="#F4C542" aria-label="Pick yellow tulip">
+            <svg class="flower-svg" viewBox="0 0 80 120" aria-hidden="true"><use href="#flower-tulip"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item flower-btn" data-id="snowdrop-1" data-type="snowdrop" data-color="#FFFFFF" aria-label="Pick white snowdrop">
+            <svg class="flower-svg" viewBox="0 0 80 120" aria-hidden="true"><use href="#flower-snowdrop"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item pet-btn" data-pet="dog" data-sound="woof!" aria-label="Pet the sitting puppy">
+            <span class="pet-bubble" aria-hidden="true">woof!</span>
+            <svg class="pet-svg" viewBox="0 0 90 90" aria-hidden="true"><use href="#pet-dog"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item flower-btn" data-id="lily-1" data-type="lily" data-color="#F291B0" aria-label="Pick pink lily">
+            <svg class="flower-svg" viewBox="0 0 90 124" aria-hidden="true"><use href="#flower-lily"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item flower-btn" data-id="tulip-2" data-type="tulip" data-color="#F4C542" aria-label="Pick yellow tulip">
+            <svg class="flower-svg" viewBox="0 0 80 120" aria-hidden="true"><use href="#flower-tulip"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item pet-btn" data-pet="cat" data-sound="meow!" aria-label="Pet the sitting blue cat">
+            <span class="pet-bubble" aria-hidden="true">meow!</span>
+            <svg class="pet-svg" viewBox="0 0 90 90" aria-hidden="true"><use href="#pet-cat"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item flower-btn" data-id="snowdrop-2" data-type="snowdrop" data-color="#FFFFFF" aria-label="Pick white snowdrop">
+            <svg class="flower-svg" viewBox="0 0 80 120" aria-hidden="true"><use href="#flower-snowdrop"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item flower-btn" data-id="lily-2" data-type="lily" data-color="#F291B0" aria-label="Pick pink lily">
+            <svg class="flower-svg" viewBox="0 0 90 124" aria-hidden="true"><use href="#flower-lily"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item flower-btn" data-id="tulip-3" data-type="tulip" data-color="#F4C542" aria-label="Pick yellow tulip">
+            <svg class="flower-svg" viewBox="0 0 80 120" aria-hidden="true"><use href="#flower-tulip"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item pet-btn" data-pet="dog" data-sound="woof!" aria-label="Pet the playful dog">
+            <span class="pet-bubble" aria-hidden="true">woof!</span>
+            <svg class="pet-svg" viewBox="0 0 90 90" aria-hidden="true"><use href="#pet-dog"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item flower-btn" data-id="snowdrop-3" data-type="snowdrop" data-color="#FFFFFF" aria-label="Pick white snowdrop">
+            <svg class="flower-svg" viewBox="0 0 80 120" aria-hidden="true"><use href="#flower-snowdrop"></use></svg>
+          </button>
+
+          <button type="button" class="garden-item flower-btn" data-id="lily-3" data-type="lily" data-color="#F291B0" aria-label="Pick pink lily">
+            <svg class="flower-svg" viewBox="0 0 90 124" aria-hidden="true"><use href="#flower-lily"></use></svg>
+          </button>
+        </div>
+
+        <!-- Completed Bouquet Showcase (revealed once all 9 flowers are picked) -->
+        <div class="bouquet-showcase" id="bouquet-showcase" role="region" aria-labelledby="wish-title" hidden>
+          <div class="bouquet-showcase-top">
+            <div class="wish-header-group">
+              <svg class="wish-cake-icon" aria-hidden="true"><use href="#icon-cake"></use></svg>
+              <div class="wish-text-group">
+                <h3 class="wish-title" id="wish-title">Your Birthday Bouquet</h3>
+                <p class="wish-subtitle">Make a wish. Here is every bloom you gathered.</p>
+              </div>
+            </div>
+            <button type="button" class="wish-dismiss-btn" id="wish-dismiss-btn" aria-label="Hide bouquet card">
+              <svg class="close-icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+            </button>
+          </div>
+
+          <div class="bouquet-illustration-wrap">
+            <svg class="bouquet-full-svg" id="bouquet-full-svg" viewBox="0 0 320 270" role="img" aria-label="A blue paper-wrapped bouquet holding all 9 picked flowers: yellow tulips, white snowdrops, and pink lilies.">
+              <defs>
+                <clipPath id="bouquet-cone-clip">
+                  <polygon points="0,0 320,0 320,124 242,124 180,250 140,250 78,124 0,124" />
+                </clipPath>
+              </defs>
+              <!-- Back paper cone -->
+              <polygon points="78,120 242,120 178,248 142,248" fill="#6C93D6" />
+              <!-- Dynamic layer populated in the exact order flowers were picked -->
+              <g id="bouquet-flowers-layer" clip-path="url(#bouquet-cone-clip)"></g>
+              <!-- Front folded blue paper collar -->
+              <polygon points="74,126 160,174 140,250 112,240" fill="#9BB8EE" />
+              <polygon points="246,126 160,174 180,250 208,240" fill="#86A7E6" />
+              <polygon points="118,164 202,164 176,252 144,252" fill="#9BB8EE" />
+              <!-- Ribbon band & bow -->
+              <rect x="133" y="196" width="54" height="12" rx="6" fill="#3D5FA8" />
+              <path d="M160,202 C142,190 132,198 138,208 C144,216 154,210 160,202 Z" fill="#4A6BB8" />
+              <path d="M160,202 C178,190 188,198 182,208 C176,216 166,210 160,202 Z" fill="#4A6BB8" />
+              <!-- Cream paper heart tag -->
+              <rect x="148" y="210" width="24" height="28" rx="5" fill="#FFFDF8" />
+              <use href="#icon-heart" x="152" y="216" width="16" height="16" style="color: #D9627E;" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen reader polite announcer for flower/pet interactions -->
+      <div id="garden-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <!-- SECTION 3: THE LETTER -->
+    <section id="letter" class="letter-section" aria-labelledby="letter-heading">
+      <svg class="meadow-to-cream" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,0 L1440,0 L1440,36 C1100,78 720,10 360,52 C180,72 60,54 0,36 Z" fill="#A8CCA0" />
+      </svg>
+
+      <div class="letter-container reveal">
+        <h2 id="letter-heading" class="section-heading">A Note for You</h2>
+        <p class="envelope-hint" id="envelope-hint">You've got a letter</p>
+
+        <!-- Tactile blue paper-cut envelope -->
+        <div class="envelope-stage" id="envelope-stage">
+          <div class="envelope-wrapper" id="envelope-wrapper">
+            <!-- Peeking letter preview card (interactive step 2 trigger once envelope opens) -->
+            <button
+              type="button"
+              class="letter-peek-btn"
+              id="letter-peek-btn"
+              aria-label="Read the full birthday letter"
+              tabindex="-1"
+              aria-hidden="true">
+              <span class="peek-title">Dear Gwyneth,</span>
+              <span class="peek-lines" aria-hidden="true">
+                <span class="peek-line"></span>
+                <span class="peek-line short"></span>
+              </span>
+              <span class="peek-cta">Tap to open</span>
+            </button>
+
+            <!-- Envelope pocket and 3D flap -->
+            <button
+              type="button"
+              class="envelope-btn"
+              id="envelope-btn"
+              aria-expanded="false"
+              aria-label="Open the blue envelope">
+              <span class="envelope-back" aria-hidden="true"></span>
+              <span class="envelope-flap" aria-hidden="true">
+                <svg class="envelope-flap-svg" viewBox="0 0 300 115" preserveAspectRatio="none">
+                  <polygon points="0,0 300,0 150,110" fill="#9BB8EE" />
+                  <polygon points="150,110 300,0 150,0" fill="#86A7E6" />
+                </svg>
+                <span class="wax-seal">
+                  <svg class="wax-seal-heart" aria-hidden="true"><use href="#icon-heart"></use></svg>
+                </span>
+              </span>
+              <span class="envelope-pocket" aria-hidden="true">
+                <svg class="envelope-pocket-svg" viewBox="0 0 300 185" preserveAspectRatio="none">
+                  <!-- Left and right inner folds -->
+                  <polygon points="0,0 150,102 0,185" fill="#7092D6" />
+                  <polygon points="300,0 150,102 300,185" fill="#6386CC" />
+                  <!-- Bottom fold -->
+                  <polygon points="0,185 150,86 300,185" fill="#7FA0E0" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <p class="signature-line" id="signature-line">From Kriswald</p>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Expanded readable paper letter dialog -->
+  <div class="letter-backdrop" id="letter-backdrop" hidden>
+    <div
+      class="letter-modal"
+      id="letter-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="letter-card-greeting">
+      <button type="button" class="letter-close-btn" id="letter-close-btn" aria-label="Close letter and return to envelope">
+        <svg class="close-icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+
+      <div class="letter-paper">
+        <div class="letter-paper-header">
+          <svg class="letter-header-seal" aria-hidden="true"><use href="#icon-heart"></use></svg>
+          <p class="letter-date" id="letter-date">Happy Birthday</p>
+        </div>
+
+        <h3 class="letter-salutation" id="letter-card-greeting">Dear Gwyneth,</h3>
+
+        <div class="letter-body" id="letter-body">
+          <!-- Populated from SITE_CONFIG.letterText at the top of script.js -->
+        </div>
+
+        <p class="letter-closing" id="letter-closing">From Kriswald</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
