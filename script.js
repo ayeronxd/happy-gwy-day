@@ -20,7 +20,7 @@ const SITE_CONFIG = {
     "\n\n" +
     "Also, for sure naman alam mo na siguro but I think may feelings ako sayo and ayon I just really want " +
     "this to get off my chest and wala kong ineexpect na kung ano galing sayo I mean I'm fine with how our " +
-    "setup is goods na rin masaya naman ako but sabi ko nga I hate people na di kaya sabihin ano nafefeel " +
+    "setup is goods na rin masaya naman ako and alam ko naman situation mo but sabi ko nga I hate people na di kaya sabihin ano nafefeel " +
     "nila. Parang sumusuko na agad di pa start e no? haha sorry sorry. I just know na parang you're out of " +
     "my league, ewan. Ayon lang. Good luck and Happy Birthday. Enjoy!",
 
